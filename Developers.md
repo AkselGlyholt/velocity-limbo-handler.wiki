@@ -15,30 +15,43 @@ velocity-limbo-handler/
 │       └── java/
 │           └── com/akselglyholt/velocityLimboHandler/
 │               ├── VelocityLimboHandler.java        <-- Main plugin class
-│               └── commands/       <-- Handles per-server queues
-│                   ├── QueueManager.java        <-- Handles per-server queues
-│               └── commands/       <-- Handles per-server queues
+│
+│               └── commands/
+│                   ├── CommandBlocker.java          <-- Stores blocked commands
+│                   └── CommandBlockRule.java        <-- Command blocking logic
+│
+│               └── listeners/
+│                   ├── CommandExecuteEventListener.java   <-- Handles command blocking events
+│                   ├── ConnectionListener.java            <-- Manages player join/leave in the reconnect queue
+│                   └── PreConnectEventListener.java       <-- Resolves forced-host connections
+│
+│               └── misc/
+│                   ├── MessageFormater.java         <-- Formats messages (e.g. [queue-position])
+│                   └── Utility.java                 <-- Helper methods like isServerInMaintenance()
+│
+│               └── storage/
+│                   └── PlayerManager.java           <-- Manages player queue data and state
 ```
 
 ---
 
-### 🔄 Core Flow
+### Core Flow
 
-1. **Startup:**
-   `LimboHandler` loads config and registers events/tasks.
+1. **Startup**
+   `VelocityLimboHandler` loads the config and registers event listeners.
 
-2. **Join Event:**
-   If a player joins the Limbo server and their original target was unavailable, the plugin queues them via `QueueManager`.
+2. **Join Event**
+   When a player connects to the Limbo server due to a failed backend, they are queued for reconnection using `PlayerManager`.
 
-3. **Reconnect Loop:**
-   `ReconnectTask` checks queues for each server and attempts to reconnect the first player if the backend is available.
+3. **Reconnect Loop**
+   A scheduled task checks each server’s queue and attempts to reconnect the first player if the backend becomes available.
 
-4. **Command Handler:**
-   If a player in Limbo runs a blocked command, `CommandBlocker` cancels it before Velocity passes it along.
+4. **Command Handling**
+   If a player in Limbo runs a blocked command, `CommandExecuteEventListener` checks it against `CommandBlocker` and cancels it if matched.
 
 ---
 
-### 🧰 Building From Source
+### Building From Source (Maven)
 
 1. Clone the repository:
 
@@ -47,59 +60,41 @@ velocity-limbo-handler/
    cd velocity-limbo-handler
    ```
 
-2. Build with Gradle:
+2. Build with Maven:
 
    ```bash
-   ./gradlew build
+   mvn clean package
    ```
 
 3. The compiled `.jar` will be in:
 
    ```
-   build/libs/
+   target/
    ```
+
+> Make sure you have Java 17+ and Maven installed.
 
 ---
 
-### 🧪 Testing Setup
+### Testing Setup
 
 To test the plugin locally:
 
 * Use Velocity with 2–3 dummy backend servers (`lobby`, `main`, `limbo`)
-* Simulate a backend outage by stopping the `main` server
-* Observe how players are moved to Limbo and reconnected when it restarts
-
-Recommended tools:
-
-* [[Minestom](https://github.com/Minestom/Minestom)](https://github.com/Minestom/Minestom) or [[Paper](https://papermc.io/)](https://papermc.io) for backends
-* [[LimboAPI](https://github.com/Elytrium/LimboAPI)](https://github.com/Elytrium/LimboAPI) for ultra-light Limbo servers
+* Simulate a backend outage by stopping `main`
+* Observe how players are queued in Limbo and reconnected automatically
 
 ---
 
-### 🤝 Contributing
+### Contributing
 
 Contributions are welcome!
 
-If you'd like to submit improvements or fixes:
+To contribute:
 
 1. Fork the repo
 2. Create a feature branch
 3. Make your changes
-4. Submit a pull request with a clear explanation
+4. Open a pull request with a clear explanation
 
-Make sure your code follows the project’s style and is well-commented. Clean PRs = fast approvals.
-
----
-
-### 📢 Ideas for Contribution
-
-* Config hot-reloading
-* In-queue UI (titles, action bar)
-* Webhook logging or player tracking
-* Velocity command to view or manage the queue manually
-
----
-
-Next:
-→ [[Changelog](https://chatgpt.com/c/Changelog)](./Changelog)
-Or return to [[Home](https://chatgpt.com/c/Home)](./Home)
+> Keep your code clean, documented, and aligned with the existing style.
