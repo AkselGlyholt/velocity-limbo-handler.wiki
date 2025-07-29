@@ -32,9 +32,9 @@ Ready to set it up?
 
 Start here:
 
-* [[Installation](https://chatgpt.com/c/Installation)](./Installation)
-* [[Configuration](https://chatgpt.com/c/Configuration)](./Configuration)
-* [[How the Queue Works](https://chatgpt.com/c/Queue-System)](./Queue-System)
+* [Installation](Installation)
+* [Configuration](Configuration)
+* [How the Queue Works](Queue-System)
 
 Need help? Check the [[Troubleshooting](https://chatgpt.com/c/Troubleshooting)](./Troubleshooting) section.
 
