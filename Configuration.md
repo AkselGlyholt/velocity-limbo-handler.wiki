@@ -147,10 +147,3 @@ welcomeMessage: "<blue>🌌 You were sent to Limbo.</blue> \n<gray>You will be r
 * Avoid setting `task-interval` too low (like 1s) on large servers
 * If you want to disable command blocking, just remove the entire `disabled-commands` section or leave it empty
 * `queue-notify-interval` only affects chat messages — the reconnect logic runs independently
-
----
-
-Ready to dive deeper?
-→ [[How the Queue Works](https://chatgpt.com/c/Queue-System)](./Queue-System)
-
-Want to add this config info as a sample YAML block or downloadable file in your repo too? Let me know if you want help formatting that.
