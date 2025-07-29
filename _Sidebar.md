@@ -1,5 +1,3 @@
-# VelocityLimboHandler Wiki
-
 ## Getting Started
 - [Home]()
 - [Installation](Installation)
