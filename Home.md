@@ -36,8 +36,6 @@ Start here:
 * [Configuration](Configuration)
 * [How the Queue Works](Queue-System)
 
-Need help? Check the [[Troubleshooting](https://chatgpt.com/c/Troubleshooting)](./Troubleshooting) section.
-
 ---
 
 ### Links
