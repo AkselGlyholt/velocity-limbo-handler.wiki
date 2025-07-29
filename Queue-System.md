@@ -47,7 +47,7 @@ If a backend is marked as **under maintenance**, the plugin will **pause** recon
 
 > This prevents spam and pointless retries while you’re intentionally keeping a server offline.
 
-See [[Maintenance Mode](https://chatgpt.com/c/Maintenance-Mode)](./Maintenance-Mode) for more.
+See [Maintenance Mode](Maintenance-Mode) for more.
 
 ---
 
@@ -67,9 +67,3 @@ Players are removed from the queue if:
 * Each backend has an isolated queue: fast recovery for one won’t affect the others
 * Queue processing continues in the background even if players don’t see queue messages
 * Velocity proxy restarts will reset the queues (they are stored in memory)
-
----
-
-Next up:
-→ [[Maintenance Mode](https://chatgpt.com/c/Maintenance-Mode)](./Maintenance-Mode)
-Or go back to [[Configuration](https://chatgpt.com/c/Configuration)](./Configuration)
