@@ -12,4 +12,4 @@
 - [Best Practices](Best-Practices)
 
 ## Development
-- [Developer Info](Developer-Info)
+- [Developer Info](Developers)
