@@ -26,7 +26,7 @@ Make sure the version is compatible with your current Velocity version.
    ```
 3. Start the proxy again.
 
-The plugin will generate a default `config.yml` on first launch.
+The plugin will generate a default `config.yml` and `messages.yml` on first launch.
 
 ---
 
@@ -43,7 +43,7 @@ After first startup:
   * `queue-notify-interval`
   * `disabled-commands`
 
-You can learn more about these settings on the [[Configuration](https://chatgpt.com/c/Configuration)](./Configuration) page.
+You can learn more about these settings on the [Configuration](Configuration) page.
 
 ---
 
@@ -71,11 +71,42 @@ Or use forced hosts like:
 It’s recommended to:
 
 * Block `/server`, `/lobby`, etc. while in Limbo to prevent escaping the queue
-* Use [[LuckPerms](https://luckperms.net/)](https://luckperms.net/) with context-based permissions to limit commands in the Limbo server
+* Use [LuckPerms](https://luckperms.net/) with context-based permissions to limit commands in the Limbo server
 
-More info in the [[Command Blocking](https://chatgpt.com/c/Command-Blocking)](./Command-Blocking) page.
+More info in the [Command Blocking](Command-Blocking)
 
 ---
+
+### 6. (Optional) Configure messages
+
+Now if you don't like the default messages, you can change them inside the `messages.yml` config file.
+Looks like this:
+```yml
+file-version: 1
+
+# You can change all messages inside this file.
+# Messages use minimessage format: https://docs.advntr.dev/minimessage/index.html
+
+# Messages can include placeholders such as:
+# [queue-position] which will display queue position
+
+# These messages are for errors under reconnection, such as not whitelisted or banned.
+bannedMessage: "<red>⛔ You are banned from that server.</red>"
+notWhitelisted: "<red>⚠ You are not whitelisted on that server.</red>"
+
+maintenanceMode: "<red>The server you're trying to connect to is currently in maintenance mode! You will be reconnected once it's available again."
+
+# This is the message being sent as a notification to the player about their position in the queue
+queuePosition: "<yellow>Queue position: [queue-position]"
+
+# The notification the user gets of their position in the queue when joining.
+# This is separate from the welcomeMessage, as the queue is toggleable.
+queuePositionJoin: "<yellow>You are in the queue. Position: [queue-position]"
+
+# Welcome messages
+welcomeMessage: "<blue>🌌 You were sent to Limbo.</blue> \n<gray>You will be reconnected when the system allows.</gray>"
+```
+> Last updated 29. July 2025, but the file will always contain information on where the message is used :)
 
 ### ✅ Done!
 
@@ -88,6 +119,4 @@ Once installed and configured:
 ---
 
 Next up:
-→ [[Configuration](https://chatgpt.com/c/Configuration)](./Configuration)
-
-Let me know if you want the **Configuration** page next!
+→ [Configuration](Configuration)
