@@ -10,7 +10,6 @@
 
 ## Guidance & Help
 - [Best Practices](Best-Practices)
-- [Troubleshooting](Troubleshooting)
 
 ## Development
 - [Developer Info](Developer-Info)
