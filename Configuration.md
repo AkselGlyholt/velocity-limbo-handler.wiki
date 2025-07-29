@@ -96,7 +96,6 @@ You want players to:
 * Join the `main` server normally
 * Get sent to `limbo` if `main` goes down
 * Then be auto-queued back to `main`
-* Or sent to `lobby` if `main` is unavailable too long
 
 You would configure `config.yml` like:
 
