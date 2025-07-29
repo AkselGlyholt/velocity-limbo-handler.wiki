@@ -1,5 +1,5 @@
 ## Getting Started
-- [Home]()
+- [Home](home)
 - [Installation](Installation)
 - [Configuration](Configuration)
 
