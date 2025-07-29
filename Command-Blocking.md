@@ -19,10 +19,7 @@ The plugin watches for commands typed by players in Limbo. If a command matches 
 ### 🧾 Config Example
 
 ```yaml
-disabled-commands:
-  - "server"
-  - "lobby"
-  - "hub"
+disabled-commands: ["server", "lobby", "hub"]
 ```
 
 This will block:
@@ -31,13 +28,13 @@ This will block:
 * `/lobby`
 * `/hub`
 
-Even if the player tries capitalized versions or uses extra arguments, the plugin will catch and block them (`/Server skyblock`, `/hub now`, etc.).
+Even if the player tries capitalized versions or uses extra arguments, the plugin will catch and block them (`/server skyblock`, `/hub`, etc.).
 
 ---
 
 ### 💡 Best Practices
 
-* Always block `/server` unless you have a good reason not to
+* Always block `/server` unless you have a good reason not to, or you have disabled reconnection
 * Block any custom shortcuts that let players escape Limbo early
 * Keep the list short and focused to avoid confusing players
 
@@ -66,10 +63,7 @@ Useful for:
 
 ### ❌ Disabling Command Blocking
 
-If you don’t want to block any commands in Limbo:
-
-1. Remove or comment out the `disabled-commands` section in `config.yml`
-2. Or leave it empty:
+If you don’t want to block any commands in Limbo, simply just leave it empty:
 
 ```yaml
 disabled-commands: []
@@ -81,9 +75,3 @@ disabled-commands: []
 
 * It doesn’t block plugin messages or BungeeCord plugin channels
 * It doesn’t interfere with server-side command blocks or backend execution
-
----
-
-Next up:
-→ [[Best Practices](https://chatgpt.com/c/Best-Practices)](./Best-Practices)
-Or revisit [[Configuration](https://chatgpt.com/c/Configuration)](./Configuration) if you want to tweak behavior
