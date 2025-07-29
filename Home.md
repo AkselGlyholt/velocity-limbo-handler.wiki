@@ -42,4 +42,4 @@ Start here:
 
 * [Releases on Modrinth](https://modrinth.com/plugin/velocity-limbo-handler)
 * [Hangar Page](https://hangar.papermc.io/AkselGlyholt/VelocityLimboHandler)
-* [Velocity Proxy (official site)(https://velocitypowered.com/)
+* [Velocity Proxy (official site)](https://velocitypowered.com/)
