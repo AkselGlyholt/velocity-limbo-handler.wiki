@@ -1,7 +1,7 @@
 # VelocityLimboHandler Wiki
 
 ## Getting Started
-- [Home](Home)
+- [Home]()
 - [Installation](Installation)
 - [Configuration](Configuration)
 
