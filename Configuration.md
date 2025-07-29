@@ -1,9 +1,3 @@
-Here you go — the **Configuration** wiki page in clean Markdown. This explains every option in `config.yml` with clear examples and tips:
-
----
-
-## 📄 Configuration
-
 VelocityLimboHandler generates a `config.yml` file on first run. This file controls how the plugin behaves — everything from queue timing to what commands are blocked in Limbo.
 
 Here’s a breakdown of each option and what it does.
@@ -17,10 +11,7 @@ limbo-name: "limbo"
 direct-connect-server: "lobby"
 task-interval: 3
 queue-notify-interval: 30
-disabled-commands:
-  - "server"
-  - "lobby"
-  - "hub"
+disabled-commands: ["server", "lobby", "hub"]
 ```
 
 ---
@@ -67,7 +58,7 @@ How often (in seconds) the plugin checks if the player’s original server is av
 **What it does:**
 How often players in Limbo are told their current queue position.
 
-> Set to 0 to disable queue messages entirely.
+> Set to -1 to disable queue messages entirely.
 
 ---
 
@@ -114,11 +105,40 @@ limbo-name: "limbo"
 direct-connect-server: "lobby"
 task-interval: 5
 queue-notify-interval: 20
-disabled-commands:
-  - "server"
-  - "lobby"
-  - "main"
+disabled-commands: ["server", "lobby", "hub"]
 ```
+
+---
+
+### Messages.yml
+Now if you don't like the default messages, you can change them inside the `messages.yml` config file.
+Looks like this:
+```yml
+file-version: 1
+
+# You can change all messages inside this file.
+# Messages use minimessage format: https://docs.advntr.dev/minimessage/index.html
+
+# Messages can include placeholders such as:
+# [queue-position] which will display queue position
+
+# These messages are for errors under reconnection, such as not whitelisted or banned.
+bannedMessage: "<red>⛔ You are banned from that server.</red>"
+notWhitelisted: "<red>⚠ You are not whitelisted on that server.</red>"
+
+maintenanceMode: "<red>The server you're trying to connect to is currently in maintenance mode! You will be reconnected once it's available again."
+
+# This is the message being sent as a notification to the player about their position in the queue
+queuePosition: "<yellow>Queue position: [queue-position]"
+
+# The notification the user gets of their position in the queue when joining.
+# This is separate from the welcomeMessage, as the queue is toggleable.
+queuePositionJoin: "<yellow>You are in the queue. Position: [queue-position]"
+
+# Welcome messages
+welcomeMessage: "<blue>🌌 You were sent to Limbo.</blue> \n<gray>You will be reconnected when the system allows.</gray>"
+```
+> Last updated 29. July 2025, but the file will always contain information on where the message is used :)
 
 ---
 
