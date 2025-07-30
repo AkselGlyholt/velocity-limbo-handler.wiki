@@ -22,8 +22,7 @@ velocity-limbo-handler/
 │
 │               └── listeners/
 │                   ├── CommandExecuteEventListener.java   <-- Handles command blocking events
-│                   ├── ConnectionListener.java            <-- Manages player join/leave in the reconnect queue
-│                   └── PreConnectEventListener.java       <-- Resolves forced-host connections
+│                   └── ConnectionListener.java            <-- Manages player join/leave in the reconnect queue
 │
 │               └── misc/
 │                   ├── MessageFormater.java         <-- Formats messages (e.g. [queue-position])
