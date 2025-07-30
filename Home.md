@@ -2,7 +2,7 @@
 
 **VelocityLimboHandler** is a lightweight plugin for the [Velocity](https://velocitypowered.com/) Minecraft proxy that handles player fallback and reconnection in a smooth, queue-based system.
 
-Whenever a backend server goes offline, crashes, or enters maintenance mode, this plugin automatically moves players to a designated **Limbo** server. From there, it intelligently queues them and sends them back to their original or fallback destination — without flooding the server or breaking the user experience.
+Whenever a backend server goes offline, crashes, or enters maintenance mode, Velocity automatically moves players to a designated **Limbo** server. From there, the plugin intelligently queues them and sends them back to their original or fallback destination — without flooding the server or breaking the user experience.
 
 ### Why Use It?
 
