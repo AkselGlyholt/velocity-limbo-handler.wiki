@@ -1,6 +1,6 @@
 ## ⚙️ Installation
 
-Setting up **VelocityLimboHandler** is simple and only takes a few steps. This guide assumes you're already running a [Velocity](https://velocitypowered.com/) proxy.
+Setting up **VelocityLimboHandler** is simple and only takes a few steps. This guide assumes you're already running a [Velocity](https://velocitypowered.com/) proxy, and have a Limbo Server setup, such as [LOOHP's Limbo](https://github.com/LOOHP/Limbo)
 
 ---
 
