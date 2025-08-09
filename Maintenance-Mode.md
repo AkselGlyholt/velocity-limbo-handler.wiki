@@ -57,9 +57,3 @@ If you don’t use the Maintenance plugin:
 * Doing updates on your prison server? Put it in maintenance mode — players stay in Limbo until it’s back.
 * Restarting a backend without warning? Players get queued, and reconnects are retried normally.
 * Want to block reconnects completely during maintenance? Enable KennyTV’s plugin and let LimboHandler do the rest.
-
----
-
-Next up:
-→ [Command Blocking](/Command-Blocking)
-Or head back to [How the Queue Works](/Queue-System)
