@@ -61,5 +61,5 @@ If you don’t use the Maintenance plugin:
 ---
 
 Next up:
-→ [[Command Blocking](https://chatgpt.com/c/Command-Blocking)](./Command-Blocking)
-Or head back to [[How the Queue Works](https://chatgpt.com/c/Queue-System)](./Queue-System)
+→ [Command Blocking](/Command-Blocking)
+Or head back to [How the Queue Works](/Queue-System)
