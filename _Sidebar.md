@@ -7,6 +7,7 @@
 - [How the Queue Works](Queue-System)
 - [Maintenance Mode](Maintenance-Mode)
 - [Command Blocking](Command-Blocking)
+- [Authentication Mode](Authentication-Mode)
 
 ## Guidance & Help
 - [Best Practices](Best-Practices)
