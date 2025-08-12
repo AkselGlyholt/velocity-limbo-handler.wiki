@@ -1,5 +1,3 @@
-# Authentication Plugin Integration (Velocity Limbo Handler 1.6.0)
-
 Velocity Limbo Handler now includes an **authentication-aware queue system**.
 This system ensures that players are only placed into the reconnect queue **after they have successfully authenticated**, preventing authentication delays from holding up other players.
 
