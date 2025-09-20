@@ -30,7 +30,7 @@ This prevents:
 
 ### 🤝 Plugin Compatibility
 
-VelocityLimboHandler is designed to **optionally integrate with [[KennyTV’s Maintenance plugin](https://hangar.papermc.io/KennyTV/Maintenance)](https://hangar.papermc.io/KennyTV/Maintenance)**.
+VelocityLimboHandler is designed to **optionally integrate with [KennyTV’s Maintenance plugin](https://modrinth.com/plugin/maintenance)**.
 
 If the Maintenance plugin is installed:
 
