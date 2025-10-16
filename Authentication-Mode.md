@@ -34,6 +34,22 @@ Configurable timeout in `config.yml`:
 auth-timeout-seconds: 120 # Default 120
 ```
 
+To make it work you need to enable LibreLogin’s own fallback and make sure it points to your limbo server.
+In your LibreLogin config, update these lines:
+
+```hocon
+fallback = true
+
+lobby {
+  root = [
+    limbo
+  ]
+}
+```
+
+Then restart the proxy.
+As long as `limbo` is registered as a valid server in `velocity.toml`, players will now be redirected there instead of being kicked when the backend restarts.
+
 ---
 
 ## ⚡ Benefits
