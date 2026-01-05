@@ -2,7 +2,7 @@ Velocity Limbo Handler now includes an **authentication-aware queue system**.
 This system ensures that players are only placed into the reconnect queue **after they have successfully authenticated**, preventing authentication delays from holding up other players.
 
 The system is **designed to be plugin-agnostic** and easily expandable.
-Right now, the only supported authentication plugin is **[LibreLogin](https://github.com/kyngs/LibreLogin)** or **[LibreLoginNext](https://github.com/MiguVerse/LibreLoginNext)**, but support for additional plugins can be added in the future.
+As of now the plugin currently supports LibreLogin, LibreLoginNext and nLogin
 
 ---
 
@@ -19,29 +19,14 @@ If **no supported authentication plugin** is installed, Velocity Limbo Handler b
 
 ---
 
-## ✨ LibreLogin Support
+## ✨ Setup
 
-LibreLogin is currently the only supported authentication plugin.
+Currently we support LibreLogin, LibreLoginNext and nLogin
 
-* Auto-detects at runtime — **zero configuration required**.
-* Hooks into `getLibreLogin().getEventProvider()` to listen for the `authenticated` event.
-* Immediately unblocks players from Limbo once authentication completes.
-
-To make it work you need to enable LibreLogin’s own fallback and make sure it points to your limbo server.
-In your LibreLogin config, update these lines:
-
-```hocon
-fallback = true
-
-lobby {
-  root = [
-    limbo
-  ]
-}
-```
-
-Then restart the proxy.
-As long as `limbo` is registered as a valid server in `velocity.toml`, players will now be redirected there instead of being kicked when the backend restarts.
+You will need to check out the config documentation of whichever plugin you choose.
+Some things to keep in mind are:
+* Make sure that auto-reconnect to main server is disabled
+* Make sure that the plugin automatically redirects players to the limbo server
 
 ---
 
