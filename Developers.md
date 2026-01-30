@@ -14,22 +14,36 @@ velocity-limbo-handler/
 │   └── main/
 │       └── java/
 │           └── com/akselglyholt/velocityLimboHandler/
-│               ├── VelocityLimboHandler.java        <-- Main plugin class
+│               ├── VelocityLimboHandler.java        <-- Main plugin class (Bootstrap)
 │
-│               └── commands/
-│                   ├── CommandBlocker.java          <-- Stores blocked commands
-│                   └── CommandBlockRule.java        <-- Command blocking logic
+│               ├── auth/
+│               │   ├── AuthManager.java             <-- Manages authentication logic
+│               │   └── AuthHandler.java             <-- Interface for auth systems
 │
-│               └── listeners/
-│                   ├── CommandExecuteEventListener.java   <-- Handles command blocking events
-│                   └── ConnectionListener.java            <-- Manages player join/leave in the reconnect queue
+│               ├── commands/
+│               │   ├── CommandBlocker.java          <-- Stores blocked commands
+│               │   └── CommandBlockRule.java        <-- Command blocking logic
 │
-│               └── misc/
-│                   ├── MessageFormater.java         <-- Formats messages (e.g. [queue-position])
-│                   └── Utility.java                 <-- Helper methods like isServerInMaintenance()
+│               ├── config/
+│               │   └── ConfigManager.java           <-- Handles config loading & caching
 │
-│               └── storage/
-│                   └── PlayerManager.java           <-- Manages player queue data and state
+│               ├── listeners/
+│               │   ├── CommandExecuteEventListener.java   <-- Handles command blocking events
+│               │   └── ConnectionListener.java            <-- Manages player join/leave in the reconnect queue
+│
+│               ├── managers/
+│               │   └── ReconnectHandler.java        <-- Logic for reconnecting players
+│
+│               ├── misc/
+│               │   ├── MessageFormatter.java        <-- Formats messages (e.g. [queue-position])
+│               │   └── Utility.java                 <-- Helper methods like isServerInMaintenance()
+│
+│               ├── storage/
+│               │   └── PlayerManager.java           <-- Manages player queue data and state
+│
+│               └── tasks/
+│                   ├── ReconnectionTask.java        <-- Scheduled task for reconnect loop
+│                   └── QueueNotifierTask.java       <-- Scheduled task for queue position messages
 ```
 
 ---
@@ -37,15 +51,18 @@ velocity-limbo-handler/
 ### Core Flow
 
 1. **Startup**
-   `VelocityLimboHandler` loads the config and registers event listeners.
+   `VelocityLimboHandler` initializes the `ConfigManager` and `PlayerManager`, sets up Metrics, and registers event listeners.
 
 2. **Join Event**
-   When a player connects to the Limbo server due to a failed backend, they are queued for reconnection using `PlayerManager`.
+   When a player connects to the Limbo server (detected by `ConnectionListener`), they are registered in `PlayerManager` and added to the appropriate reconnection queue.
 
 3. **Reconnect Loop**
-   A scheduled task checks each server’s queue and attempts to reconnect the first player if the backend becomes available.
+   The `ReconnectionTask` runs periodically. It delegates to `ReconnectHandler` to check if the target backend server is available and if the next player in the queue is eligible (e.g., authenticated, whitelisted) to be moved.
 
-4. **Command Handling**
+4. **Authentication Check**
+   Before moving a player, `AuthManager` verifies if the player is authenticated (integrating with plugins like nLogin or LibreLogin) to prevent bypassing auth screens.
+
+5. **Command Handling**
    If a player in Limbo runs a blocked command, `CommandExecuteEventListener` checks it against `CommandBlocker` and cancels it if matched.
 
 ---
@@ -75,7 +92,19 @@ velocity-limbo-handler/
 
 ---
 
-### Testing Setup
+### Running Tests
+
+This project uses **JUnit 5** and **Mockito** for unit testing. To run the test suite:
+
+```bash
+mvn test
+```
+
+Tests cover core components like `Utility`, `ConnectionListener`, and `PlayerManager` using static mocking to isolate Velocity dependencies.
+
+---
+
+### Testing Setup (Manual)
 
 To test the plugin locally:
 
@@ -93,7 +122,7 @@ To contribute:
 
 1. Fork the repo
 2. Create a feature branch
-3. Make your changes
+3. Make your changes (and add tests!)
 4. Open a pull request with a clear explanation
 
 > Keep your code clean, documented, and aligned with the existing style.
