@@ -9,7 +9,7 @@ Base admin command for plugin management.
 #### Subcommands
 
 - `/vlh reload`  
-  Reloads the plugin configuration and message files without restarting the proxy.
+  Reloads the plugin configuration and message files without restarting the proxy, and reschedules background reconnection and queue-notification tasks using the updated intervals from the config.
 
 - `/vlh status`  
   Shows current plugin status and useful counts.
