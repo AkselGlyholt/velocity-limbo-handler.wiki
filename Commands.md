@@ -1,6 +1,6 @@
 ## 🛠️ Commands
 
-VelocityLimboHandler includes an admin command for operational tasks:
+As of 1.8.2 VelocityLimboHandler includes an admin command for operational tasks:
 
 ### `/vlh`
 
