@@ -34,6 +34,7 @@ Start here:
 
 * [Installation](Installation)
 * [Configuration](Configuration)
+* [Commands](Commands)
 * [How the Queue Works](Queue-System)
 
 ---
