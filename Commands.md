@@ -14,10 +14,11 @@ Base admin command for plugin management.
 - `/vlh status`  
   Shows current plugin status and useful counts.
 
-- `/vlh queue [server]`  
-  Shows queue status:
-  - Without `server`: lists all servers with queued players and the queue size for each.
-  - With `server`: lists queued players for that server in queue order.
+- `/vlh queue [page]`  
+  Shows queued servers (10 per page) with clickable **[Previous]** and **[Next]** navigation.
+
+- `/vlh queue <server> [page]`  
+  Shows queued players for a specific server in queue order (10 per page), also with clickable page navigation.
 
 #### Permissions
 
