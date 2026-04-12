@@ -9,6 +9,7 @@
 - [Maintenance Mode](Maintenance-Mode)
 - [Command Blocking](Command-Blocking)
 - [Authentication Mode](Authentication-Mode)
+- [Permissions](Permissions)
 
 ## Guidance & Help
 - [Best Practices](Best-Practices)
