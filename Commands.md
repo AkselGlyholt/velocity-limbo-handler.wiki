@@ -1,4 +1,4 @@
-## 🛠️ Commands
+## Commands
 
 As of 1.8.2 VelocityLimboHandler includes an admin command for operational tasks:
 
