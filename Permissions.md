@@ -1,7 +1,7 @@
 <h2>Permissions</h2>
 <p>VelocityLimboHandler uses a small set of permission nodes to control queue behaviour. These can be assigned through any Velocity-compatible permissions plugin (e.g. LuckPerms).</p>
 <hr>
-<h3>📋 Permission Nodes</h3>
+<h3>Permission Nodes</h3>
 
 Permission | Description
 -- | --
