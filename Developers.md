@@ -17,10 +17,10 @@ CI runs the complete Maven reactor on Java 21 and Java 25.
 ```text
 velocity-limbo-handler/
 |-- api/                  Public API contracts only
-|-- plugin/               Plugin build and shaded distribution
-|-- src/main/java/        VLH runtime implementation
-|-- src/main/resources/   Plugin configuration and resources
-|-- src/test/java/        Runtime and integration-style unit tests
+|-- plugin/
+|   |-- src/main/java/    VLH runtime implementation
+|   |-- src/main/resources/ Plugin configuration and resources
+|   `-- src/test/java/    Runtime and integration-style unit tests
 |-- .github/              CI and external consumer smoke test
 `-- pom.xml               Parent Maven reactor
 ```
