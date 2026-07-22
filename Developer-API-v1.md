@@ -42,6 +42,22 @@ dependencies {
 
 Sources and Javadocs are published with the API artifact.
 
+## Package layout
+
+The root package contains only the two API entry points:
+
+- `com.akselglyholt.velocitylimbohandler.api.VelocityLimboApi`
+- `com.akselglyholt.velocitylimbohandler.api.LimboController`
+
+Supporting contracts are grouped by purpose:
+
+- `api.entry`: limbo-entry requests and results
+- `api.events`: immutable lifecycle events
+- `api.hold`: leases, hold requests, statuses, results, and snapshots
+- `api.lifecycle`: API availability and player lifecycle outcomes
+- `api.player`: managed-player snapshots and retarget results
+- `api.queue`: queue snapshots, summaries, entries, and tiers
+
 ## Declare the Velocity dependency
 
 VLH must load before your plugin. Declare it as a required Velocity dependency:
@@ -60,6 +76,10 @@ Do not make this dependency optional if your plugin calls the API during startup
 ## Obtain the API and a controller
 
 ```java
+import com.akselglyholt.velocitylimbohandler.api.LimboController;
+import com.akselglyholt.velocitylimbohandler.api.VelocityLimboApi;
+import com.akselglyholt.velocitylimbohandler.api.lifecycle.Availability;
+
 VelocityLimboApi api = VelocityLimboApi.get(proxyServer);
 LimboController controller = api.controllerFor(this);
 ```
