@@ -1,128 +1,79 @@
-This page is for developers who want to dive into the internals of **VelocityLimboHandler** — whether you're contributing, debugging, or just curious about how it works under the hood.
+# Developer information
 
----
+VelocityLimboHandler is a Java 21 project for the Velocity proxy. Version 1.9.0 introduced a stable public API and split the Maven build into API and plugin modules.
 
-### Project Structure
+If you are integrating another Velocity plugin with VLH, start with the [Developer API v1](Developer-API-v1) guide. This page covers the repository and contribution workflow.
 
-The plugin is written in **Java** and built for the **Velocity** Minecraft proxy.
+## Requirements
 
-Here’s a simplified structure of the main components:
+- Java 21 or newer
+- Maven 3.9 or newer
+- Git
 
-```
+CI runs the complete Maven reactor on Java 21 and Java 25.
+
+## Project structure
+
+```text
 velocity-limbo-handler/
-├── src/
-│   └── main/
-│       └── java/
-│           └── com/akselglyholt/velocityLimboHandler/
-│               ├── VelocityLimboHandler.java        <-- Main plugin class (Bootstrap)
-│
-│               ├── auth/
-│               │   ├── AuthManager.java             <-- Manages authentication logic
-│               │   └── AuthHandler.java             <-- Interface for auth systems
-│
-│               ├── commands/
-│               │   ├── CommandBlocker.java          <-- Stores blocked commands
-│               │   └── CommandBlockRule.java        <-- Command blocking logic
-│
-│               ├── config/
-│               │   └── ConfigManager.java           <-- Handles config loading & caching
-│
-│               ├── listeners/
-│               │   ├── CommandExecuteEventListener.java   <-- Handles command blocking events
-│               │   └── ConnectionListener.java            <-- Manages player join/leave in the reconnect queue
-│
-│               ├── managers/
-│               │   └── ReconnectHandler.java        <-- Logic for reconnecting players
-│
-│               ├── misc/
-│               │   ├── MessageFormatter.java        <-- Formats messages (e.g. [queue-position])
-│               │   └── Utility.java                 <-- Helper methods like isServerInMaintenance()
-│
-│               ├── storage/
-│               │   └── PlayerManager.java           <-- Manages player queue data and state
-│
-│               └── tasks/
-│                   ├── ReconnectionTask.java        <-- Scheduled task for reconnect loop
-│                   └── QueueNotifierTask.java       <-- Scheduled task for queue position messages
+|-- api/                  Public API contracts only
+|-- plugin/               Plugin build and shaded distribution
+|-- src/main/java/        VLH runtime implementation
+|-- src/main/resources/   Plugin configuration and resources
+|-- src/test/java/        Runtime and integration-style unit tests
+|-- .github/              CI and external consumer smoke test
+`-- pom.xml               Parent Maven reactor
 ```
 
----
+The `velocity-limbo-handler-api` artifact contains public contracts under `com.akselglyholt.velocitylimbohandler.api`. It must not contain VLH implementation classes. The normal plugin JAR embeds the API so consumer plugins share the classes loaded by VLH.
 
-### Core Flow
+## Build from source
 
-1. **Startup**
-   `VelocityLimboHandler` initializes the `ConfigManager` and `PlayerManager`, sets up Metrics, and registers event listeners.
+```bash
+git clone https://github.com/AkselGlyholt/velocity-limbo-handler.git
+cd velocity-limbo-handler
+mvn clean verify
+```
 
-2. **Join Event**
-   When a player connects to the Limbo server (detected by `ConnectionListener`), they are registered in `PlayerManager` and added to the appropriate reconnection queue.
+The main outputs are:
 
-3. **Reconnect Loop**
-   The `ReconnectionTask` runs periodically. It delegates to `ReconnectHandler` to check if the target backend server is available and if the next player in the queue is eligible (e.g., authenticated, whitelisted) to be moved.
+```text
+api/target/velocity-limbo-handler-api-1.9.0.jar
+api/target/velocity-limbo-handler-api-1.9.0-sources.jar
+api/target/velocity-limbo-handler-api-1.9.0-javadoc.jar
+plugin/target/velocity-limbo-handler-1.9.0.jar
+```
 
-4. **Authentication Check**
-   Before moving a player, `AuthManager` verifies if the player is authenticated (integrating with plugins like nLogin or LibreLogin) to prevent bypassing auth screens.
+Install the plugin JAR from `plugin/target` on the Velocity proxy. The standalone API JAR is for consumer compilation and documentation, not proxy installation.
 
-5. **Command Handling**
-   If a player in Limbo runs a blocked command, `CommandExecuteEventListener` checks it against `CommandBlocker` and cancels it if matched.
-
----
-
-### Building From Source (Maven)
-
-1. Clone the repository:
-
-   ```bash
-   git clone https://github.com/AkselGlyholt/velocity-limbo-handler.git
-   cd velocity-limbo-handler
-   ```
-
-2. Build with Maven:
-
-   ```bash
-   mvn clean package
-   ```
-
-3. The compiled `.jar` will be in:
-
-   ```
-   target/
-   ```
-
-> Make sure you have Java 17+ and Maven installed.
-
----
-
-### Running Tests
-
-This project uses **JUnit 5** and **Mockito** for unit testing. To run the test suite:
+## Run tests
 
 ```bash
 mvn test
 ```
 
-Tests cover core components like `Utility`, `ConnectionListener`, and `PlayerManager` using static mocking to isolate Velocity dependencies.
+To reproduce the packaged-artifact checks, use:
 
----
+```bash
+mvn clean install
+```
 
-### Testing Setup (Manual)
+This builds both modules, installs the API artifact locally, creates its sources and Javadocs, and packages the plugin with the API embedded.
 
-To test the plugin locally:
+## Manual test setup
 
-* Use Velocity with 2–3 dummy backend servers (`lobby`, `main`, `limbo`)
-* Simulate a backend outage by stopping `main`
-* Observe how players are queued in Limbo and reconnected automatically
+- Run Velocity with a limbo server and at least one backend destination.
+- Stop a backend or place it into maintenance to exercise fallback and queueing.
+- Use players with normal, priority, and bypass permissions to verify queue tiers.
+- Test authentication integrations before allowing players to reconnect.
+- Use `/vlh status` and debug logging to inspect queues, player holds, and server holds.
 
----
+## Contributing
 
-### Contributing
+1. Fork the repository.
+2. Create a focused feature branch.
+3. Add or update tests with the implementation.
+4. Run `mvn clean verify` on Java 21.
+5. Open a pull request with the behavior change and verification details.
 
-Contributions are welcome!
-
-To contribute:
-
-1. Fork the repo
-2. Create a feature branch
-3. Make your changes (and add tests!)
-4. Open a pull request with a clear explanation
-
-> Keep your code clean, documented, and aligned with the existing style.
+See [CONTRIBUTING.md](https://github.com/AkselGlyholt/velocity-limbo-handler/blob/master/CONTRIBUTING.md) for the repository guidelines.
