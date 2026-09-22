@@ -1,16 +1,16 @@
 # Developer information
 
-VelocityLimboHandler is a Java 21 project for the Velocity proxy. Version 1.9.0 introduced a stable public API and split the Maven build into API and plugin modules.
+VelocityLimboHandler is a Java 21 project for the Velocity proxy. Version 2.0.0 introduced a stable public API and split the Maven build into API and plugin modules.
 
 If you are integrating another Velocity plugin with VLH, start with the [Developer API v1](Developer-API-v1) guide. This page covers the repository and contribution workflow.
 
 ## Requirements
 
 - Java 21 or newer
-- Maven 3.9 or newer
 - Git
 
-CI runs the complete Maven reactor on Java 21 and Java 25.
+The included Maven wrapper downloads the supported Maven version. CI runs the complete reactor on
+Java 21 and Java 25.
 
 ## Project structure
 
@@ -32,16 +32,16 @@ The `velocity-limbo-handler-api` artifact contains public contracts under `com.a
 ```bash
 git clone https://github.com/AkselGlyholt/velocity-limbo-handler.git
 cd velocity-limbo-handler
-mvn clean verify
+./mvnw clean verify
 ```
 
 The main outputs are:
 
 ```text
-api/target/velocity-limbo-handler-api-1.9.0.jar
-api/target/velocity-limbo-handler-api-1.9.0-sources.jar
-api/target/velocity-limbo-handler-api-1.9.0-javadoc.jar
-plugin/target/velocity-limbo-handler-1.9.0.jar
+api/target/velocity-limbo-handler-api-<version>.jar
+api/target/velocity-limbo-handler-api-<version>-sources.jar
+api/target/velocity-limbo-handler-api-<version>-javadoc.jar
+plugin/target/velocity-limbo-handler-<version>.jar
 ```
 
 Install the plugin JAR from `plugin/target` on the Velocity proxy. The standalone API JAR is for consumer compilation and documentation, not proxy installation.
@@ -49,16 +49,25 @@ Install the plugin JAR from `plugin/target` on the Velocity proxy. The standalon
 ## Run tests
 
 ```bash
-mvn test
+./mvnw test
 ```
 
 To reproduce the packaged-artifact checks, use:
 
 ```bash
-mvn clean install
+./mvnw clean install
 ```
 
 This builds both modules, installs the API artifact locally, creates its sources and Javadocs, and packages the plugin with the API embedded.
+
+Public API changes must also update Javadocs, the [Developer API v1](Developer-API-v1) guide, the
+external consumer smoke test, and `.github/api-v1.signature`. Regenerate the signature only after
+reviewing compatibility:
+
+```bash
+./mvnw -pl api -am package
+UPDATE_API_SIGNATURE=true .github/scripts/check-api-signature.sh
+```
 
 ## Manual test setup
 
@@ -73,7 +82,7 @@ This builds both modules, installs the API artifact locally, creates its sources
 1. Fork the repository.
 2. Create a focused feature branch.
 3. Add or update tests with the implementation.
-4. Run `mvn clean verify` on Java 21.
+4. Run `./mvnw clean verify` on Java 21.
 5. Open a pull request with the behavior change and verification details.
 
-See [CONTRIBUTING.md](https://github.com/AkselGlyholt/velocity-limbo-handler/blob/master/CONTRIBUTING.md) for the repository guidelines.
+See [CONTRIBUTING.md](https://github.com/AkselGlyholt/velocity-limbo-handler/blob/main/CONTRIBUTING.md) for the repository guidelines.

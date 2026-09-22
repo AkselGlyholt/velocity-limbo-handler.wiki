@@ -36,6 +36,7 @@ Start here:
 * [Configuration](Configuration)
 * [Commands](Commands)
 * [How the Queue Works](Queue-System)
+* [Developer API v1](Developer-API-v1) for Velocity plugin integrations
 
 ---
 
