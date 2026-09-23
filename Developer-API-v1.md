@@ -330,6 +330,12 @@ public void onStateChanged(PlayerLimboStateChangedEvent event) {
     }
     render(current);
 }
+
+@Subscribe
+public void onLeftLimbo(PlayerLeftLimboEvent event) {
+    // A late stale event may re-add one entry; that is bounded and harmless.
+    lastSeen.remove(event.snapshot().playerId());
+}
 ```
 
 Apply the same pattern per server name for `ServerHoldChangedEvent`. Query `api.player(id)` or
