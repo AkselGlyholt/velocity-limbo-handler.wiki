@@ -126,9 +126,9 @@ limbo.enterLimbo(player, request).thenAccept(result -> {
 
     result.initialHold().ifPresent(lease ->
         loadProfile(player).whenComplete((profile, failure) -> {
-            HoldReleaseResult released = limbo.releaseHold(lease.id());
-            if (released != HoldReleaseResult.RELEASED
-                    && released != HoldReleaseResult.NOT_FOUND) {
+            HoldReleaseStatus released = limbo.releaseHold(lease);
+            if (released != HoldReleaseStatus.RELEASED
+                    && released != HoldReleaseStatus.NOT_FOUND) {
                 logger.warning("Could not release profile hold: " + released);
             }
         })
@@ -166,14 +166,13 @@ HoldResult result = limbo.holdPlayer(
     new HoldRequest("Waiting for matchmaking", Duration.ofSeconds(45))
 );
 
-if (result.status() == HoldStatus.ACQUIRED) {
-    UUID leaseId = result.lease().orElseThrow().id();
-    matchmaking.whenComplete((match, failure) -> limbo.releaseHold(leaseId));
-}
+result.lease().ifPresent(lease ->
+    matchmaking.whenComplete((match, failure) -> limbo.releaseHold(lease))
+);
 ```
 
 `new HoldRequest(reason)` creates an indefinite hold. Prefer a positive duration unless an
-indefinite lifetime is deliberate, and always retain the returned lease ID.
+indefinite lifetime is deliberate, and always retain the returned lease.
 
 ### Hold results
 
@@ -185,8 +184,13 @@ indefinite lifetime is deliberate, and always retain the returned lease ID.
 | `CONNECTION_IN_PROGRESS` | VLH already claimed the player for a backend attempt. |
 | `INVALID_TARGET` | The target is blank or is the configured limbo server. |
 
-Release results are `RELEASED`, `NOT_READY`, `NOT_FOUND`, or `NOT_OWNER`. An expired lease returns
+`releaseHold` accepts the `HoldLease` itself or its UUID. Use the UUID form to release one of your
+own holds found through a `HoldSnapshot`, for example after losing the lease object. It returns a
+`HoldReleaseStatus`: `RELEASED`, `NOT_READY`, `NOT_FOUND`, or `NOT_OWNER`. An expired lease returns
 `NOT_FOUND`. A controller cannot release another plugin's lease.
+
+Operations with no payload return a `*Status` enum. Operations that also return data return a
+`*Result` record holding a status plus that data.
 
 To release all holds owned by the controller:
 
@@ -218,8 +222,8 @@ if (result.status() != HoldStatus.ACQUIRED) {
     throw new IllegalStateException("Could not hold survival: " + result.status());
 }
 
-UUID leaseId = result.lease().orElseThrow().id();
-deploySurvival().whenComplete((ignored, failure) -> limbo.releaseHold(leaseId));
+HoldLease lease = result.lease().orElseThrow();
+deploySurvival().whenComplete((ignored, failure) -> limbo.releaseHold(lease));
 ```
 
 Server holds are owner-scoped and stack. New attempts resume only after the final lease is released
@@ -233,7 +237,7 @@ matched case-insensitively. Blank names and the configured limbo server are inva
 ## Retarget a managed player
 
 ```java
-RetargetResult result = limbo.retargetPlayer(playerId, "minigames");
+RetargetStatus status = limbo.retargetPlayer(playerId, "minigames");
 ```
 
 A waiting player leaves the old queue and joins the back of the permission-derived tier for the new
@@ -258,12 +262,12 @@ List<QueueSummary> activeQueues = api.queues();
 | `ManagedPlayerSnapshot` | Phase, destination, optional queue position/tier, issue, player holds, server holds, revision. |
 | `QueueSnapshot` | Ordered players, server holds, and revision for one destination. |
 | `QueueSummary` | Size, counts by tier, held state, and revision. |
-| `QueuedPlayerSnapshot` | Player identity, position, effective tier, and revision. |
-| `HoldSnapshot` | Lease ID, owner, target, reason, timestamps, and revision. |
+| `QueuedPlayerSnapshot` | Player identity, position, and effective tier. |
+| `HoldSnapshot` | Lease ID, owner, target, reason, and timestamps. |
 
-Snapshots are immutable point-in-time values. Compare revisions before combining independently read
-state. A later revision means API-managed state changed, but not necessarily that every displayed
-field changed.
+Snapshots are immutable point-in-time values. `ManagedPlayerSnapshot`, `QueueSnapshot`,
+`QueueSummary`, and `ServerHoldChangedEvent` carry a `revision` from one proxy-wide counter that only
+increases. A higher revision is newer. It does not mean every displayed field changed.
 
 `api.player(id)` is empty when VLH does not manage the player. `api.queue(name)` accepts unknown or
 temporarily unregistered names and returns an empty snapshot unless VLH still has queue or hold state
@@ -286,7 +290,7 @@ public void onPlayerEnteredLimbo(PlayerEnteredLimboEvent event) {
 
     result.lease().ifPresent(lease -> sessionChecks
         .check(event.player())
-        .whenComplete((ignored, failure) -> limbo.releaseHold(lease.id()))
+        .whenComplete((ignored, failure) -> limbo.releaseHold(lease))
     );
 }
 ```
@@ -303,10 +307,33 @@ API v1 publishes:
 | `ServerHoldChangedEvent` | After a server hold is acquired, released, or expires. |
 
 Events are immutable and non-cancellable. Only `PlayerEnteredLimboEvent` is an admission barrier;
-the other events are fire-and-forget observations. No event thread or cross-event delivery order is
-guaranteed. Use snapshot revisions and query current state when an exact current queue position is
-required. If an entry-event handler fails, VLH logs the failure and continues admission using the
-holds that were committed successfully.
+the other events are fire-and-forget observations. If an entry-event handler fails, VLH logs the
+failure and continues admission using the holds that were committed successfully.
+
+The admission barrier has no timeout. The player stays in `ADMITTING` until every handler, including
+async `EventTask`s, completes. Complete or fail every task you return. For long or open-ended work,
+acquire a player hold in the handler and return right away, as in the example above.
+
+### Handling out-of-order events
+
+No event thread or cross-event delivery order is guaranteed. Use revisions to drop stale events:
+
+```java
+private final Map<UUID, Long> lastSeen = new ConcurrentHashMap<>();
+
+@Subscribe
+public void onStateChanged(PlayerLimboStateChangedEvent event) {
+    ManagedPlayerSnapshot current = event.current();
+    long previous = lastSeen.merge(current.playerId(), current.revision(), Math::max);
+    if (previous != current.revision()) {
+        return; // A newer state for this player was already processed.
+    }
+    render(current);
+}
+```
+
+Apply the same pattern per server name for `ServerHoldChangedEvent`. Query `api.player(id)` or
+`api.queue(name)` when you need the exact current queue position.
 
 ## Ownership and cleanup
 
@@ -331,7 +358,7 @@ Call it during or after `ProxyInitializeEvent` and pass the actual Velocity plug
 
 ### A hold never ends
 
-Keep the lease ID and release it on every success and failure path. Prefer a timed `HoldRequest`.
+Keep the lease and release it on every success and failure path. Prefer a timed `HoldRequest`.
 Inspect `/vlh status` and the proxy log for the owner, target, reason, and lease ID.
 
 ### A player has no queue position
