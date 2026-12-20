@@ -4,12 +4,6 @@ VelocityLimboHandler 2.0.0+ exposes an in-process Java 21 API for Velocity plugi
 players into limbo atomically, pause players or destinations with owner-scoped leases, change a
 managed player's destination, read immutable queue state, and observe lifecycle events.
 
-The API works only inside the same Velocity proxy process. It is not an HTTP API and does not
-provide a Paper or backend-server bridge.
-
-> Use a published `v2.0.0` or newer release tag. If no such release exists yet, API v1 has not been
-> released and the coordinates below will not resolve reliably.
-
 ## Installation
 
 Use the same VLH release for the installed plugin and compile-time API. The tag includes its leading
